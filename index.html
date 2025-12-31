@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NuControle | Inteligência Financeira</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav class="sidebar">
+        <div class="brand" onclick="window.location.reload()" title="Resetar App">
+            <i class="fa-brands fa-nfc-directional"></i> NuControle
+        </div>
+        <div class="menu-items">
+            <a href="#" class="active"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
+            <a href="#" onclick="exportReportCSV()"><i class="fa-solid fa-file-csv"></i> Exportar CSV</a>
+            <a href="#" onclick="exportReportPDF()"><i class="fa-solid fa-file-pdf"></i> Exportar PDF</a>
+        </div>
+    </nav>
+
+    <datalist id="existing-categories"></datalist>
+
+    <div id="installments-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Projeção de Faturas Futuras</h2>
+                <button class="close-modal" onclick="toggleModal(false)">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-desc">Selecione um mês para ver o detalhamento.</p>
+                <div id="future-months-list" class="future-list"></div>
+                <h3 id="modal-table-title">Detalhamento</h3>
+                <div class="table-responsive">
+                    <table id="installments-table">
+                        <thead>
+                            <tr>
+                                <th>Compra</th>
+                                <th>Situação</th>
+                                <th>Valor/Mês</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <main class="content">
+        <section id="upload-section" class="upload-container">
+            <div class="hero-text">
+                <h1>Sua vida financeira, <br> <span class="highlight">descomplicada.</span></h1>
+                <p>Arraste sua fatura (CSV ou OFX) do Nubank.</p>
+            </div>
+            
+            <div class="drop-zone" id="drop-zone">
+                <i class="fa-solid fa-cloud-arrow-up icon-upload"></i>
+                <p>Clique aqui para selecionar ou arraste o arquivo</p>
+                <input type="file" id="fileInput" accept=".csv, .ofx" style="display: none;">
+            </div>
+
+        </section>
+
+        <section id="dashboard" class="hidden">
+            <header class="dash-header">
+                <h2>Visão Geral</h2>
+            </header>
+
+            <div class="kpi-grid">
+                <div class="card kpi">
+                    <h3>Total da Fatura</h3>
+                    <div class="value" id="total-amount">R$ 0,00</div>
+                </div>
+                <div class="card kpi highlight-card interactive" onclick="toggleModal(true)">
+                    <div class="flex-between">
+                        <h3>Dívida Parcelada Futura</h3>
+                        <i class="fa-solid fa-arrow-up-right-from-square icon-action"></i>
+                    </div>
+                    <div class="value" id="future-debt">R$ 0,00</div>
+                    <small>Clique para ver projeção mensal</small>
+                    <i class="fa-solid fa-calendar-days bg-icon"></i>
+                </div>
+                <div class="card kpi">
+                    <h3>Itens</h3>
+                    <div class="value" id="total-items">0</div>
+                </div>
+            </div>
+
+            <div class="analysis-grid">
+                <div class="card wide">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-chart-simple"></i> Detalhamento de Categorias</h3>
+                    </div>
+                    <div id="category-bars" class="bars-container"></div>
+                </div>
+                <div class="card wide">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-shop"></i> Top Estabelecimentos</h3>
+                    </div>
+                    <div id="merchants-list" class="bars-container"></div>
+                </div>
+                <div class="card wide">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-rss"></i> Assinaturas Detectadas</h3>
+                    </div>
+                    <ul id="subscriptions-list" class="transaction-list"></ul>
+                </div>
+                <div class="card full-width">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-list-ul"></i> Detalhamento Completo</h3>
+                        <small>Clique nos ícones para editar ou marcar assinatura</small>
+                    </div>
+                    <div class="table-responsive">
+                        <table id="details-table">
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Descrição</th>
+                                    <th>Categoria / Assinatura</th>
+                                    <th>Valor</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script src="app.js"></script>
+</body>
+</html>
